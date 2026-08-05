@@ -112,7 +112,6 @@ async def tag(image, model_name, threshold=0.35, character_threshold=0.85, exclu
     # Liste de dicts pour l'API / result
     tags_with_probs = [{"tag": item[0], "probability": round(float(item[1]), 2)} for item in all]
 
-    print(res)
     return res, tags_with_probs, rating
 
 
