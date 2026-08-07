@@ -65,7 +65,7 @@ _sessions = {}
 _tag_lists = {}
 
 
-def get_session(model_name):
+def load_session(model_name):
     """The InferenceSession for this model, built once."""
     if model_name not in _sessions:
         path = os.path.join(models_dir, model_name + ".onnx")
@@ -75,8 +75,11 @@ def get_session(model_name):
     return _sessions[model_name]
 
 
-def get_tags(model_name, replace_underscore):
+def load_tag_list(model_name, replace_underscore):
     """`(tags, general_index, character_index)` read off the model's CSV, built once.
+
+    Not `get_tags`: the web route further down already owns that name, and defining it
+    here first only meant the route silently replaced this one at import.
 
     Keyed on `replace_underscore` as well: it changes every tag in the list, so two
     callers disagreeing on it must not share one.
@@ -106,7 +109,7 @@ async def tag(image, model_name, threshold=0.35, character_threshold=0.85, exclu
     if not any(model_name + ".onnx" in s for s in installed):
         await download_model(model_name, client_id, node)
 
-    model = get_session(model_name)
+    model = load_session(model_name)
 
     input = model.get_inputs()[0]
     height = input.shape[1]
@@ -122,7 +125,7 @@ async def tag(image, model_name, threshold=0.35, character_threshold=0.85, exclu
     image = image[:, :, ::-1]  # RGB -> BGR
     image = np.expand_dims(image, 0)
 
-    tags, general_index, character_index = get_tags(model_name, replace_underscore)
+    tags, general_index, character_index = load_tag_list(model_name, replace_underscore)
 
     label_name = model.get_outputs()[0].name
     probs = model.run([label_name], {input.name: image})[0]
