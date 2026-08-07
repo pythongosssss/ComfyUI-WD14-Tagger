@@ -7,8 +7,8 @@
         "character_threshold": 0.85,
         "exclude_tags": "",
         "ortProviders": [
-            "CPUExecutionProvider",
-            "CUDAExecutionProvider"
+            "CUDAExecutionProvider",
+            "CPUExecutionProvider"
         ],
         "HF_ENDPOINT": "https://huggingface.co"
     },
